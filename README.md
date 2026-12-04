@@ -28,7 +28,7 @@ Dos tramos son críticos porque el tamaño cambia la naturaleza del problema: la
 ### Conversión (crítico)
 - **Problema:** el LAZ está comprimido y sin orden espacial: para mostrar una esquina habría que leer el fichero entero. Reorganizar miles de millones de puntos lleva horas y puede fallar a mitad.
 - **Elección:** cola SQS + workers (ECS sobre EC2 con NVMe) que ejecutan PotreeConverter 2.
-- **Flujo del worker:** toma el job con un update condicional, descarga el LAZ al NVMe, convierte renovando el plazo del mensaje mientras trabaja, sube el octree, marca LISTO y solo entonces borra el mensaje.
+- **Flujo del worker:** toma el job con un update condicional (EN COLA, o PROCESANDO con el plazo vencido), descarga el LAZ al NVMe, convierte renovando su plazo en el job y en el mensaje mientras trabaja, sube el octree, marca LISTO y solo entonces borra el mensaje.
 - **Fallos:** si el worker muere, el mensaje reaparece y otro lo rehace. Hasta 3 intentos, después cola de mensajes fallidos con alarma. Un reconciliador vuelve a publicar los jobs que se quedaron sin mensaje.
 - **Evidencia:** 84 GB de LAZ en aproximadamente 1h15 con 8 núcleos y SSD NVMe (Schütz et al., 2020). Cabe en una máquina, y el cuello de botella es el disco.
 - **Disco:** en ese mismo artículo la salida sin comprimir ocupa unas 6 veces el LAZ. Para 80 GB, el worker necesita del orden de 600 GB entre original y octree; hay que medirlo con un fichero real.
@@ -42,7 +42,7 @@ El octree es un formato, no un servicio: 3 ficheros estáticos (`metadata.json`,
 
 ### Entrega al navegador
 - **Elección:** el octree en S3 detrás de CloudFront. Potree lee los metadatos, luego el índice, y pide por rangos de bytes solo los nodos visibles. El bucket es privado: solo CloudFront puede leerlo (OAC).
-- **Un solo dominio:** la página del enlace, la API y los ficheros salen por el mismo CloudFront, así que las cookies firmadas funcionan sin CORS ni cookies entre dominios.
+- **Un solo dominio:** la página del enlace, la API y los ficheros salen por el mismo CloudFront con dominio propio, así que las cookies firmadas funcionan sin CORS ni cookies entre dominios.
 - **Sacrifico:** sin servidor en el camino, el control de acceso tiene que hacerse en el borde.
 
 ### Saber que ha terminado
