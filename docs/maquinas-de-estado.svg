@@ -1,0 +1,61 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='2440' height='1000' viewBox='0 0 2440 1000'><defs><marker id='a' markerWidth='12' markerHeight='12' refX='10' refY='6' orient='auto'><path d='M0,0 L12,6 L0,12 z' fill='#313131'/></marker><marker id='b' markerWidth='12' markerHeight='12' refX='10' refY='6' orient='auto'><path d='M0,0 L12,6 L0,12 z' fill='#659df2'/></marker></defs><rect width='2440' height='1000' fill='white'/>
+<text x='64' y='90' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='44' font-weight='bold' fill='#1a1a1a' text-anchor='start'>Máquinas de estado no PostgreSQL: upload, job e link</text>
+<text x='64' y='180' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='28' font-weight='bold' fill='#305bab' text-anchor='start'>Upload</text>
+<text x='64' y='560' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='28' font-weight='bold' fill='#305bab' text-anchor='start'>Job</text>
+<text x='1660' y='180' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='28' font-weight='bold' fill='#305bab' text-anchor='start'>Link</text>
+<rect x='64' y='260' width='280' height='100' rx='50' fill='#f0f5fd' stroke='#659df2' stroke-width='2'/>
+<text x='204.0' y='318' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='middle'>ENVIANDO</text>
+<rect x='620' y='200' width='280' height='100' rx='50' fill='#eaf9ef' stroke='#2dc75c' stroke-width='2'/>
+<text x='760.0' y='258' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='middle'>CONCLUÍDO</text>
+<rect x='620' y='340' width='280' height='100' rx='50' fill='#f3f3f3' stroke='#9a9a9a' stroke-width='2'/>
+<text x='760.0' y='398' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='middle'>ABANDONADO</text>
+<rect x='64' y='640' width='280' height='100' rx='50' fill='#f0f5fd' stroke='#659df2' stroke-width='2'/>
+<text x='204.0' y='698' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='middle'>NA FILA</text>
+<rect x='620' y='640' width='280' height='100' rx='50' fill='#fffbed' stroke='#ffdc4a' stroke-width='2'/>
+<text x='760.0' y='698' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='middle'>PROCESSANDO</text>
+<rect x='1200' y='560' width='280' height='100' rx='50' fill='#eaf9ef' stroke='#2dc75c' stroke-width='2'/>
+<text x='1340.0' y='618' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='middle'>PRONTO</text>
+<rect x='1200' y='720' width='280' height='100' rx='50' fill='#fff5ed' stroke='#fe9f4d' stroke-width='2'/>
+<text x='1340.0' y='778' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='middle'>FALHOU</text>
+<rect x='1660' y='260' width='240' height='100' rx='50' fill='#eaf9ef' stroke='#2dc75c' stroke-width='2'/>
+<text x='1780.0' y='318' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='middle'>ATIVO</text>
+<rect x='2100' y='200' width='260' height='100' rx='50' fill='#fff5ed' stroke='#fe9f4d' stroke-width='2'/>
+<text x='2230.0' y='258' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='middle'>REVOGADO</text>
+<rect x='2100' y='340' width='260' height='100' rx='50' fill='#f3f3f3' stroke='#9a9a9a' stroke-width='2'/>
+<text x='2230.0' y='398' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='middle'>EXPIRADO</text>
+<path d='M344,310 L480,310 L480,250 L618,250' fill='none' stroke='#313131' stroke-width='3' marker-end='url(#a)'/>
+<rect x='397.0' y='218' width='166' height='30' fill='white'/>
+<text x='480' y='240' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>API fecha no S3</text>
+<path d='M344,310 L480,310 L480,390 L618,390' fill='none' stroke='#313131' stroke-width='3' marker-end='url(#a)'/>
+<rect x='377.0' y='398' width='206' height='30' fill='white'/>
+<text x='480' y='420' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>7 dias sem terminar</text>
+<path d='M760,300 L760,470 L204,470 L204,638' fill='none' stroke='#659df2' stroke-width='3' stroke-dasharray="10 8" marker-end='url(#b)'/>
+<rect x='342.0' y='456' width='276' height='30' fill='white'/>
+<text x='480' y='478' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>mesma transação cria o job</text>
+<path d='M344,690 L618,690' fill='none' stroke='#313131' stroke-width='3' marker-end='url(#a)'/>
+<rect x='407.0' y='676' width='146' height='30' fill='white'/>
+<text x='480' y='698' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>worker assume</text>
+<path d='M900,690 L1050,690 L1050,610 L1198,610' fill='none' stroke='#313131' stroke-width='3' marker-end='url(#a)'/>
+<rect x='982.0' y='578' width='136' height='30' fill='white'/>
+<text x='1050' y='600' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>octree no S3</text>
+<path d='M900,690 L1050,690 L1050,770 L1198,770' fill='none' stroke='#313131' stroke-width='3' marker-end='url(#a)'/>
+<rect x='922.0' y='778' width='256' height='30' fill='white'/>
+<text x='1050' y='800' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>inválido ou 3 tentativas</text>
+<path d='M760,740 L760,880 L204,880 L204,742' fill='none' stroke='#313131' stroke-width='3' stroke-dasharray="10 8" marker-end='url(#a)'/>
+<rect x='317.0' y='866' width='326' height='30' fill='white'/>
+<text x='480' y='888' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>erro temporário: fila reentrega</text>
+<path d='M1900,310 L2000,310 L2000,250 L2098,250' fill='none' stroke='#313131' stroke-width='3' marker-end='url(#a)'/>
+<rect x='1942.0' y='218' width='116' height='30' fill='white'/>
+<text x='2000' y='240' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>dono corta</text>
+<path d='M1900,310 L2000,310 L2000,390 L2098,390' fill='none' stroke='#313131' stroke-width='3' marker-end='url(#a)'/>
+<rect x='1952.0' y='398' width='96' height='30' fill='white'/>
+<text x='2000' y='420' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>validade</text>
+<path d='M1480,610 L1780,610 L1780,362' fill='none' stroke='#659df2' stroke-width='3' stroke-dasharray="10 8" marker-end='url(#b)'/>
+<rect x='1497.0' y='596' width='206' height='30' fill='white'/>
+<text x='1600' y='618' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>libera compartilhar</text>
+<rect x='1660' y='700' width='700' height='230' rx='12' fill='#fffbed' stroke='#ffdc4a' stroke-width='2'/>
+<text x='1690' y='750' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='start'>Toda transição é um update condicional</text>
+<text x='1690' y='800' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='20' font-weight='normal' fill='#1a1a1a' text-anchor='start'>Ex.: muda para PROCESSANDO só se ainda estiver NA FILA.</text>
+<text x='1690' y='834' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='20' font-weight='normal' fill='#1a1a1a' text-anchor='start'>Se dois workers pegam a mesma mensagem, só um muda</text>
+<text x='1690' y='868' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='20' font-weight='normal' fill='#1a1a1a' text-anchor='start'>o estado. Mensagem repetida não vira trabalho repetido.</text>
+</svg>
