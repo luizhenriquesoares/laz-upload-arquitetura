@@ -19,19 +19,21 @@ Dos tramos son críticos porque el tamaño cambia la naturaleza del problema: la
 - **Problema:** 80 GB tardan horas (unas 3,5 h a 50 Mbit/s) y la conexión se va a cortar en algún momento. Si los bytes pasaran por la API, sería el cuello de botella.
 - **Elección:** subida multiparte a S3 con URLs prefirmadas. Partes de 64 MiB (unas 1.200 para 80 GB), de 4 a 6 en paralelo, con checksum.
 - **Reintentos:** automáticos por parte. Para reanudar, la API pregunta a S3 qué partes han llegado y el navegador envía solo las que faltan.
-- **Cierre:** la API llama a `CompleteMultipartUpload`, comprueba partes y tamaño y, en la misma transacción, crea el job.
+- **Cierre:** la API llama a `CompleteMultipartUpload` y comprueba partes y tamaño en S3. Después, en una transacción de PostgreSQL, marca la subida como completa y crea el job. S3 y PostgreSQL no comparten transacción: si el segundo paso falla, el cierre se puede repetir sin daño.
+- **Limpieza:** una regla de ciclo de vida (`AbortIncompleteMultipartUpload`) borra las subidas abandonadas.
 - **Por qué:** un fallo cuesta una parte, no el fichero. La API escala por peticiones pequeñas, no por ancho de banda.
 - **Descartado:** subir a través de la API, un servidor tus propio, gRPC-Web, una app de escritorio.
 - **Sacrifico:** la lógica de reanudación vive en el cliente, y la validación completa solo llega después del envío.
 
 ### Conversión (crítico)
-- **Problema:** el LAZ está comprimido y es secuencial: para mostrar una esquina habría que leer el fichero entero. Reorganizar miles de millones de puntos lleva horas y puede fallar a mitad.
+- **Problema:** el LAZ está comprimido y sin orden espacial: para mostrar una esquina habría que leer el fichero entero. Reorganizar miles de millones de puntos lleva horas y puede fallar a mitad.
 - **Elección:** cola SQS + workers (ECS sobre EC2 con NVMe) que ejecutan PotreeConverter 2.
-- **Flujo del worker:** toma el job con un update condicional, descarga el LAZ al NVMe, convierte, sube el octree, marca LISTO y solo entonces borra el mensaje.
+- **Flujo del worker:** toma el job con un update condicional (EN COLA, o PROCESANDO con el plazo vencido), descarga el LAZ al NVMe, convierte renovando su plazo en el job y en el mensaje mientras trabaja, sube el octree, marca LISTO y solo entonces borra el mensaje.
 - **Fallos:** si el worker muere, el mensaje reaparece y otro lo rehace. Hasta 3 intentos, después cola de mensajes fallidos con alarma. Un reconciliador vuelve a publicar los jobs que se quedaron sin mensaje.
 - **Evidencia:** 84 GB de LAZ en aproximadamente 1h15 con 8 núcleos y SSD NVMe (Schütz et al., 2020). Cabe en una máquina, y el cuello de botella es el disco.
+- **Disco:** en ese mismo artículo la salida sin comprimir ocupa unas 6 veces el LAZ. Para 80 GB, el worker necesita del orden de 600 GB entre original y octree; hay que medirlo con un fichero real.
 - **Por qué:** aísla el trabajo pesado, escala con la cola y el fallo de un job no tumba el resto.
-- **Descartado:** convertir en la API, Lambda (límite de 15 min), Spark/HDFS, Fargate (sin NVMe), COPC (sin mediciones publicadas a este tamaño).
+- **Descartado:** convertir en la API, Lambda (límite de 15 min), Spark/HDFS, Fargate (tope de 200 GiB de disco, no cabe), COPC (sin mediciones publicadas a este tamaño).
 - **Sacrifico:** horas de espera, una salida varias veces mayor que el original y ningún punto de reanudación a mitad de la conversión.
 
 ![Octree en 3D](docs/octree.png)
@@ -39,7 +41,8 @@ Dos tramos son críticos porque el tamaño cambia la naturaleza del problema: la
 El octree es un formato, no un servicio: 3 ficheros estáticos (`metadata.json`, `hierarchy.bin`, `octree.bin`). Cada cubo se divide en 8 mientras haya puntos dentro, y cada nivel añade detalle.
 
 ### Entrega al navegador
-- **Elección:** el octree en S3 detrás de CloudFront. Potree lee los metadatos, luego el índice, y pide por rangos de bytes solo los nodos visibles.
+- **Elección:** el octree en S3 detrás de CloudFront. Potree lee los metadatos, luego el índice, y pide por rangos de bytes solo los nodos visibles. El bucket es privado: solo CloudFront puede leerlo (OAC).
+- **Un solo dominio:** la página del enlace, la API y los ficheros salen por el mismo CloudFront con dominio propio, así que las cookies firmadas funcionan sin CORS ni cookies entre dominios.
 - **Sacrifico:** sin servidor en el camino, el control de acceso tiene que hacerse en el borde.
 
 ### Saber que ha terminado

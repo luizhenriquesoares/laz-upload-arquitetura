@@ -29,9 +29,9 @@
 <path d='M344,310 L480,310 L480,390 L618,390' fill='none' stroke='#313131' stroke-width='3' marker-end='url(#a)'/>
 <rect x='377.0' y='398' width='206' height='30' fill='white'/>
 <text x='480' y='420' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>7 días sin terminar</text>
-<path d='M760,300 L760,470 L204,470 L204,638' fill='none' stroke='#659df2' stroke-width='3' stroke-dasharray="10 8" marker-end='url(#b)'/>
+<path d='M900,250 L960,250 L960,470 L204,470 L204,638' fill='none' stroke='#659df2' stroke-width='3' stroke-dasharray="10 8" marker-end='url(#b)'/>
 <rect x='312.0' y='456' width='336' height='30' fill='white'/>
-<text x='480' y='478' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>la misma transacción crea el job</text>
+<text x='480' y='478' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>PostgreSQL crea el job</text>
 <path d='M344,690 L618,690' fill='none' stroke='#313131' stroke-width='3' marker-end='url(#a)'/>
 <rect x='387.0' y='676' width='186' height='30' fill='white'/>
 <text x='480' y='698' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>el worker lo toma</text>
@@ -43,7 +43,7 @@
 <text x='1050' y='800' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>inválido o 3 intentos</text>
 <path d='M760,740 L760,880 L204,880 L204,742' fill='none' stroke='#313131' stroke-width='3' stroke-dasharray="10 8" marker-end='url(#a)'/>
 <rect x='292.0' y='866' width='376' height='30' fill='white'/>
-<text x='480' y='888' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>error temporal: la cola lo reentrega</text>
+<text x='480' y='888' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>error o plazo vencido: otro worker lo retoma</text>
 <path d='M1900,310 L2000,310 L2000,250 L2098,250' fill='none' stroke='#313131' stroke-width='3' marker-end='url(#a)'/>
 <rect x='1902.0' y='218' width='196' height='30' fill='white'/>
 <text x='2000' y='240' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>el dueño lo revoca</text>
@@ -55,7 +55,7 @@
 <text x='1600' y='618' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='18' font-weight='normal' fill='#1a1a1a' text-anchor='middle'>habilita compartir</text>
 <rect x='1660' y='700' width='700' height='230' rx='12' fill='#fffbed' stroke='#ffdc4a' stroke-width='2'/>
 <text x='1690' y='750' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='22' font-weight='bold' fill='#1a1a1a' text-anchor='start'>Cada transición es un update condicional</text>
-<text x='1690' y='800' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='20' font-weight='normal' fill='#1a1a1a' text-anchor='start'>Ej.: pasa a PROCESANDO solo si sigue EN COLA.</text>
+<text x='1690' y='800' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='20' font-weight='normal' fill='#1a1a1a' text-anchor='start'>Ej.: a PROCESANDO solo desde EN COLA o con plazo vencido.</text>
 <text x='1690' y='834' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='20' font-weight='normal' fill='#1a1a1a' text-anchor='start'>Si dos workers toman el mismo mensaje, solo uno cambia</text>
 <text x='1690' y='868' font-family='Inter, Noto Sans, Helvetica, Arial, sans-serif' font-size='20' font-weight='normal' fill='#1a1a1a' text-anchor='start'>el estado. Un mensaje repetido no repite el trabajo.</text>
 </svg>
