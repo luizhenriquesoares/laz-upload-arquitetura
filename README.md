@@ -1,69 +1,69 @@
-# Do upload do LAZ ao link compartilhado
+# De la subida del LAZ al enlace compartido
 
-Um cliente sobe um `.laz` de 8 a 80 GB e um terceiro abre a nuvem de pontos no navegador por um link.
+Un cliente sube un fichero `.laz` de 8 a 80 GB y un tercero abre la nube de puntos en el navegador a través de un enlace.
 
-Dois trechos são críticos porque o tamanho muda o problema: **upload** (horas de envio, quedas de conexão) e **conversão** (o LAZ precisa ser reorganizado para o navegador ler só uma parte).
+Dos tramos son críticos porque el tamaño cambia la naturaleza del problema: la **subida** (horas de envío, cortes de conexión) y la **conversión** (el LAZ hay que reorganizarlo para que el navegador pueda leer solo una parte).
 
-## 1. Arquitetura
+## 1. La arquitectura
 
-![Arquitetura na AWS](docs/arquitetura-aws.png)
+![Arquitectura en AWS](docs/arquitectura-aws.png)
 
-- **Upload (1 a 3):** o navegador envia o arquivo em partes direto ao S3. A API só assina URLs e fecha o upload.
-- **Processamento (4 a 9):** a API grava o job no PostgreSQL e publica o id na SQS. Um worker converte o LAZ em octree e grava o resultado no S3.
-- **Visualização (10 a 12):** o terceiro entra pelo CloudFront, a API valida o link, e o visor Potree pede só os pedaços visíveis.
-- **Onde roda:** uma região da AWS na UE. API, banco e workers numa VPC privada em 2 zonas.
+- **Subida (1 a 3):** el navegador envía el fichero por partes directamente a S3. La API solo firma URLs y cierra la subida.
+- **Procesamiento (4 a 9):** la API guarda el job en PostgreSQL y publica su id en SQS. Un worker convierte el LAZ en un octree y guarda el resultado en S3.
+- **Visualización (10 a 12):** el tercero entra por CloudFront, la API valida el enlace y el visor Potree pide solo los trozos visibles.
+- **Dónde corre:** una región de AWS en la UE. API, base de datos y workers en una VPC privada con 2 zonas.
 
-## 2. Decisões pelo caminho
+## 2. Las decisiones por el camino
 
-### Upload (crítico)
-- **Problema:** 80 GB levam horas (cerca de 3,5 h a 50 Mbit/s) e a conexão vai cair no meio. Passar os bytes pela API faria dela o gargalo.
-- **Escolha:** S3 multipart com URLs pré-assinadas. Partes de 64 MiB (cerca de 1.200 para 80 GB), 4 a 6 em paralelo, com checksum.
-- **Retry:** automático por parte. Para retomar, a API pergunta ao S3 quais partes chegaram e o navegador envia só as que faltam.
-- **Fim:** a API chama `CompleteMultipartUpload`, confere partes e tamanho e, na mesma transação, cria o job.
-- **Por quê:** uma falha custa uma parte, não o arquivo. A API escala por pedidos pequenos, não por banda.
-- **Descartado:** upload pela API, servidor tus próprio, gRPC-Web, app de desktop.
-- **Sacrifico:** lógica de retomada no cliente e validação completa só depois do envio.
+### Subida (crítico)
+- **Problema:** 80 GB tardan horas (unas 3,5 h a 50 Mbit/s) y la conexión se va a cortar en algún momento. Si los bytes pasaran por la API, sería el cuello de botella.
+- **Elección:** subida multiparte a S3 con URLs prefirmadas. Partes de 64 MiB (unas 1.200 para 80 GB), de 4 a 6 en paralelo, con checksum.
+- **Reintentos:** automáticos por parte. Para reanudar, la API pregunta a S3 qué partes han llegado y el navegador envía solo las que faltan.
+- **Cierre:** la API llama a `CompleteMultipartUpload`, comprueba partes y tamaño y, en la misma transacción, crea el job.
+- **Por qué:** un fallo cuesta una parte, no el fichero. La API escala por peticiones pequeñas, no por ancho de banda.
+- **Descartado:** subir a través de la API, un servidor tus propio, gRPC-Web, una app de escritorio.
+- **Sacrifico:** la lógica de reanudación vive en el cliente, y la validación completa solo llega después del envío.
 
-### Conversão (crítico)
-- **Problema:** o LAZ é comprimido e sequencial: para mostrar um canto, seria preciso ler o arquivo todo. Reorganizar bilhões de pontos leva horas e pode falhar no meio.
-- **Escolha:** fila SQS + workers (ECS em EC2 com NVMe) rodando o PotreeConverter 2.
-- **Fluxo do worker:** assume o job com update condicional, baixa o LAZ para o NVMe, converte, sobe a octree, marca PRONTO e só então apaga a mensagem.
-- **Falhas:** se o worker morre, a mensagem reaparece e outro refaz. Até 3 tentativas, depois fila de mortas com alarme. Um reconciliador republica jobs sem mensagem.
-- **Evidência:** 84 GB de LAZ em cerca de 1h15 com 8 núcleos e SSD NVMe (Schütz et al., 2020). Cabe numa máquina, e o gargalo é o disco.
-- **Por quê:** isola o trabalho pesado, escala pela fila e uma falha de job não derruba o resto.
-- **Descartado:** converter na API, Lambda (limite de 15 min), Spark/HDFS, Fargate (sem NVMe), COPC (sem medição publicada nesse tamanho).
-- **Sacrifico:** horas de espera, saída várias vezes maior que o original, sem retomada no meio da conversão.
+### Conversión (crítico)
+- **Problema:** el LAZ está comprimido y es secuencial: para mostrar una esquina habría que leer el fichero entero. Reorganizar miles de millones de puntos lleva horas y puede fallar a mitad.
+- **Elección:** cola SQS + workers (ECS sobre EC2 con NVMe) que ejecutan PotreeConverter 2.
+- **Flujo del worker:** toma el job con un update condicional, descarga el LAZ al NVMe, convierte, sube el octree, marca LISTO y solo entonces borra el mensaje.
+- **Fallos:** si el worker muere, el mensaje reaparece y otro lo rehace. Hasta 3 intentos, después cola de mensajes fallidos con alarma. Un reconciliador vuelve a publicar los jobs que se quedaron sin mensaje.
+- **Evidencia:** 84 GB de LAZ en aproximadamente 1h15 con 8 núcleos y SSD NVMe (Schütz et al., 2020). Cabe en una máquina, y el cuello de botella es el disco.
+- **Por qué:** aísla el trabajo pesado, escala con la cola y el fallo de un job no tumba el resto.
+- **Descartado:** convertir en la API, Lambda (límite de 15 min), Spark/HDFS, Fargate (sin NVMe), COPC (sin mediciones publicadas a este tamaño).
+- **Sacrifico:** horas de espera, una salida varias veces mayor que el original y ningún punto de reanudación a mitad de la conversión.
 
-![Octree em 3D](docs/octree.png)
+![Octree en 3D](docs/octree.png)
 
-A octree é um formato, não um serviço: 3 arquivos estáticos (`metadata.json`, `hierarchy.bin`, `octree.bin`). Cada cubo se divide em 8 enquanto houver pontos, e cada nível acrescenta detalhe.
+El octree es un formato, no un servicio: 3 ficheros estáticos (`metadata.json`, `hierarchy.bin`, `octree.bin`). Cada cubo se divide en 8 mientras haya puntos dentro, y cada nivel añade detalle.
 
-### Entrega ao navegador
-- **Escolha:** octree no S3 atrás do CloudFront. O Potree lê o metadado, depois o índice, e pede por faixa de bytes só os nós visíveis.
-- **Sacrifico:** sem servidor no caminho, o controle de acesso fica na borda.
+### Entrega al navegador
+- **Elección:** el octree en S3 detrás de CloudFront. Potree lee los metadatos, luego el índice, y pide por rangos de bytes solo los nodos visibles.
+- **Sacrifico:** sin servidor en el camino, el control de acceso tiene que hacerse en el borde.
 
-### Saber que terminou
-- **Escolha:** a tela consulta o estado do job na API a cada poucos segundos e libera o compartilhamento quando fica PRONTO. Um e-mail complementa.
-- **Descartado:** WebSocket, para uma atualização que acontece uma vez por hora.
+### Saber que ha terminado
+- **Elección:** la pantalla consulta el estado del job a la API cada pocos segundos y habilita el botón de compartir cuando pasa a LISTO. Un correo lo complementa.
+- **Descartado:** WebSocket, para una actualización que ocurre una vez cada hora.
 
-### Link compartilhado
-- **Escolha:** token de 128 bits guardado como hash, com validade e revogação. A API troca o token por cookies assinados curtos, válidos só para aquele projeto.
-- **Sacrifico:** revogar leva alguns minutos, e quem tem o link, vê.
+### Enlace compartido
+- **Elección:** token aleatorio de 128 bits guardado como hash, con caducidad y revocación. La API cambia el token por cookies firmadas de corta duración, válidas solo para ese proyecto.
+- **Sacrifico:** revocar tarda unos minutos en tener efecto, y quien tiene el enlace, lo ve.
 
 ### Estados
-O S3 guarda os bytes, e o PostgreSQL guarda o estado do negócio. Toda transição é um update condicional, o que torna mensagens repetidas inofensivas.
+S3 guarda los bytes y PostgreSQL guarda el estado del negocio. Cada transición es un update condicional, lo que hace inofensivos los mensajes repetidos.
 
 ![Máquinas de estado](docs/maquinas-de-estado.png)
 
-## 3. Suposições e temas abertos
+## 3. Suposiciones y temas abiertos
 
-**Dei por certo:** dezenas de uploads por dia, esperar horas é aceitável se o estado estiver visível, e a v1 é só visualização.
+**He dado por hecho:** decenas de subidas al día, que esperar horas es aceptable si el estado es visible, y que la v1 es solo de visualización.
 
-**Perguntaria antes:** por quanto tempo guardar o original? Revogar precisa valer em segundos? Há exigência de onde os dados ficam?
+**Preguntaría antes de construirlo:** ¿cuánto tiempo hay que guardar el original? ¿La revocación de un enlace tiene que ser inmediata? ¿Hay requisitos sobre dónde se guardan los datos?
 
-**Com mais tempo:** converter um arquivo real de 80 GB e medir; comparar com COPC; dividir a conversão entre máquinas para nuvens maiores.
+**Con más tiempo:** convertir un fichero real de 80 GB y medir; compararlo con COPC; repartir la conversión entre varias máquinas para nubes más grandes.
 
-## Referências
+## Referencias
 - Schütz, Ohrhallinger, Wimmer. *Fast Out-of-Core Octree Generation for Massive Point Clouds*. Computer Graphics Forum, 2020.
 - Martinez-Rubi et al. *Taming the beast: Free and open-source massive point cloud web visualization*. 2015.
-- [Potree e PotreeConverter](https://github.com/potree) · [S3 multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)
+- [Potree y PotreeConverter](https://github.com/potree) · [Subida multiparte en S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)
